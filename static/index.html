@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SFTP Writer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>SFTP Writer</h1>
+      <p class="subtitle">Send text to your SFTP server</p>
+      
+      <form id="textForm">
+        <input id="text" type="text" placeholder="Enter your text here..." required />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("textForm");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); // prevent page reload
+
+      const text = document.getElementById("text").value.trim();
+      if (!text) {
+        statusEl.className = "status status-error";
+        statusEl.innerText = "Please enter some text first";
+        return;
+      }
+
+      statusEl.className = "status status-loading";
+      statusEl.innerText = "Sending...";
+
+      try {
+        const formData = new FormData();
+        formData.append("text", text);
+
+        const res = await fetch("/write", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          statusEl.className = "status status-success";
+          statusEl.innerText = "Text sent successfully!";
+          document.getElementById("text").value = "";
+        } else {
+          statusEl.className = "status status-error";
+          statusEl.innerText = data.detail || "Error occurred";
+        }
+      } catch (err) {
+        statusEl.className = "status status-error";
+        statusEl.innerText = "Failed to connect to server";
+      }
+    });
+  </script>
+</body>
+</html>
